@@ -190,14 +190,14 @@ function App() {
       {page === 'home' && <section className="home-page">
         <div className="hero">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line"/> YOUR LITTLE CORNER OF THE WORLD</div>
-            <h1>Tonight, let's go<br/><em>somewhere magical.</em></h1>
-            <p>A story, a soft voice, and nothing else to worry about.</p>
+            <div className="eyebrow"><span className="eyebrow-line"/> You're beautiful</div>
+            <h1>Miss Rose,<br/><em>Eyes closed please.</em></h1>
+            <p>Here are some erm ... custom audiobooks for thee</p>
             <div className="hero-actions">
               <button className="button-primary" onClick={() => setPage('stories')}><BookOpen size={17}/> Find a story</button>
               <button className="button-quiet" onClick={() => shuffleStories(true)}><Shuffle size={16}/> Surprise me</button>
             </div>
-            <div className="hero-note"><Heart size={14}/> made with a little love, just for you</div>
+            <div className="hero-note"><Heart size={14}/> made with love, and some AI</div>
           </div>
           <div className="hero-art">
             <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
