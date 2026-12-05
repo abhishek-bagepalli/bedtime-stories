@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AudioLines, BookOpen, Check, ChevronLeft, ChevronRight, Clock3, Heart,
-  Headphones, Home, Library, ListMusic, Moon, MoonStar, Pause, Play,
+  Home, Library, ListMusic, Moon, MoonStar, Pause, Play,
   Shuffle, SkipBack, SkipForward, Sparkles, Star, TimerReset, Volume2, X
 } from 'lucide-react'
 import { stories, thoughts } from './data/library'
@@ -16,15 +16,6 @@ const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60)
   const s = Math.floor(seconds % 60).toString().padStart(2, '0')
   return `${m}:${s}`
-}
-
-function Cover({ art = 'moon', small = false }) {
-  return <div className={`cover cover-${art} ${small ? 'cover-small' : ''}`} aria-hidden="true">
-    {art === 'garden' ? <><span className="cover-flower">✿</span><span className="cover-leaf">⌁</span></> :
-     art === 'stars' ? <><span className="cover-star">✦</span><span className="cover-star two">✧</span><span className="cover-star three">·</span></> :
-     art === 'forest' ? <><span className="cover-tree">♧</span><span className="cover-moon">☾</span></> :
-     <><span className="cover-moon">☾</span><span className="cover-star">✦</span></>}
-  </div>
 }
 
 function App() {
@@ -199,12 +190,6 @@ function App() {
             </div>
             <div className="hero-note"><Heart size={14}/> made with love, and some AI</div>
           </div>
-          <div className="hero-art">
-            <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
-            <div className="art-moon">☾</div><span className="art-star star-a">✦</span><span className="art-star star-b">✧</span><span className="art-star star-c">·</span>
-            <div className="art-hill hill-back"/><div className="art-hill hill-front"/>
-            <div className="art-caption">a little story<br/>before sleep</div>
-          </div>
         </div>
 
         <section className="section-block">
@@ -255,7 +240,6 @@ function App() {
 
     {selected && <section className="player-dock" aria-label="Audio player">
       <div className="player-story">
-        <Cover art={selected.art || 'stars'} small/>
         <div className="player-title"><strong>{selected.title}</strong><span>{activeRecording?.label || (recordings.length ? `Recording ${recordingIndex + 1} of ${recordings.length}` : 'Your next bedtime listen')}</span></div>
       </div>
       <div className="player-main">
@@ -315,13 +299,12 @@ function PageIntro({ eyebrow, title, subtitle }) {
 }
 
 function StoryCard({ story, heard, favorite, onOpen, onFavorite }) {
-  return <article className="story-card">
-    <button className="cover-button" onClick={onOpen} aria-label={`Open ${story.title}`}><Cover art={story.art}/><span className="cover-play"><Play size={18} fill="currentColor"/></span></button>
+  return <article className="story-card story-card-text-only" onClick={onOpen} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }} role="button" tabIndex={0} aria-label={`Open ${story.title}`}>
     <div className="story-card-body">
       <div className="story-meta"><span>{story.genre}</span>{heard && <span className="heard-tag"><Check size={11}/> Heard</span>}</div>
-      <div className="story-title-row"><h3>{story.title}</h3><button className={favorite ? 'favorite-button favorited' : 'favorite-button'} onClick={onFavorite} aria-label="Toggle favorite"><Heart size={17} fill={favorite ? 'currentColor' : 'none'}/></button></div>
+      <div className="story-title-row"><h3>{story.title}</h3><button type="button" className={favorite ? 'favorite-button favorited' : 'favorite-button'} onClick={(e) => { e.stopPropagation(); onFavorite() }} aria-label="Toggle favorite"><Heart size={17} fill={favorite ? 'currentColor' : 'none'}/></button></div>
       <p>{story.description}</p>
-      <div className="story-card-bottom"><span><Clock3 size={13}/> {story.duration}</span><button onClick={onOpen}>Listen <ChevronRight size={14}/></button></div>
+      <div className="story-card-bottom"><span><Clock3 size={13}/> {story.duration}</span><span className="story-listen">Listen <ChevronRight size={14}/></span></div>
     </div>
   </article>
 }
