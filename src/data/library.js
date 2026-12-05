@@ -8,7 +8,8 @@ export const stories = [
     genre: 'Mythology',
     description: 'The epic narrates the life and journey of Rama, who was the prince of Ayodhya. New episodes will be added everyday.',
     recordings: [
-
+      { label: 'Part 1', src: audio('ramayana/Intro.m4a') },
+      { label: 'Part 2', src: audio('ramayana/Part 1.m4a') },
     ],
   },
   {
