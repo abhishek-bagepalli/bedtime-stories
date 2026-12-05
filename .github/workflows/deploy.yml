@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Generate library from catalog and audio files
+        run: npm run generate-library
       - name: Build
         run: npm run build
       - name: Upload Pages artifact

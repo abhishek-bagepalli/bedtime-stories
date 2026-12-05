@@ -1,0 +1,141 @@
+/**
+ * Downloads story/thought audio from a Google Drive folder into public/audio/.
+ *
+ * Drive layout (folder ID = GOOGLE_DRIVE_FOLDER_ID):
+ *   ramayana/          → public/audio/ramayana/
+ *   krishna-birth/     → public/audio/krishna-birth/
+ *   thoughts/
+ *     small-things/    → public/audio/thoughts/small-things/
+ *
+ * Share the Drive folder with the service account email (Viewer is enough).
+ */
+import fs from 'fs'
+import path from 'path'
+import { pipeline } from 'stream/promises'
+import { google } from 'googleapis'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const root = path.join(__dirname, '..')
+const audioRoot = path.join(root, 'public/audio')
+
+const AUDIO_MIME = new Set([
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/wav',
+  'audio/ogg',
+  'audio/webm',
+  'video/mp4',
+])
+const AUDIO_EXT = new Set(['.mp3', '.mp4', '.m4a', '.wav', '.ogg', '.webm', '.aac'])
+const THOUGHTS_FOLDER = 'thoughts'
+
+function isAudioFile(name, mimeType) {
+  const ext = path.extname(name).toLowerCase()
+  if (AUDIO_EXT.has(ext)) return true
+  if (mimeType && [...AUDIO_MIME].some((m) => mimeType.startsWith(m.split('/')[0]))) return true
+  return false
+}
+
+async function listChildren(drive, folderId) {
+  const files = []
+  let pageToken
+  do {
+    const res = await drive.files.list({
+      q: `'${folderId}' in parents and trashed=false`,
+      fields: 'nextPageToken, files(id, name, mimeType)',
+      pageSize: 200,
+      pageToken,
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true,
+    })
+    files.push(...(res.data.files || []))
+    pageToken = res.data.nextPageToken
+  } while (pageToken)
+  return files
+}
+
+async function downloadFile(drive, fileId, destPath) {
+  fs.mkdirSync(path.dirname(destPath), { recursive: true })
+  const res = await drive.files.get(
+    { fileId, alt: 'media', supportsAllDrives: true },
+    { responseType: 'stream' },
+  )
+  await pipeline(res.data, fs.createWriteStream(destPath))
+}
+
+function pruneDir(dir, keepNames) {
+  if (!fs.existsSync(dir)) return
+  for (const name of fs.readdirSync(dir)) {
+    if (!keepNames.has(name)) {
+      fs.unlinkSync(path.join(dir, name))
+      console.log('  removed local', path.relative(audioRoot, path.join(dir, name)))
+    }
+  }
+}
+
+async function syncStoryFolder(drive, folderId, folderName, localRelDir) {
+  const localDir = path.join(audioRoot, localRelDir)
+  const children = await listChildren(drive, folderId)
+  const audio = children.filter((f) => f.mimeType !== 'application/vnd.google-apps.folder' && isAudioFile(f.name, f.mimeType))
+  const kept = new Set()
+
+  for (const file of audio) {
+    const dest = path.join(localDir, file.name)
+    kept.add(file.name)
+    const exists = fs.existsSync(dest)
+    if (!exists) {
+      console.log(`  download ${localRelDir}/${file.name}`)
+      await downloadFile(drive, file.id, dest)
+    } else {
+      console.log(`  skip (already here) ${localRelDir}/${file.name}`)
+    }
+  }
+  pruneDir(localDir, kept)
+}
+
+async function main() {
+  const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID
+  const credsJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
+
+  if (!folderId || !credsJson) {
+    console.log('GOOGLE_DRIVE_FOLDER_ID or GOOGLE_SERVICE_ACCOUNT_JSON not set — skipping Drive sync.')
+    process.exit(0)
+  }
+
+  const credentials = JSON.parse(credsJson)
+  const auth = new google.auth.GoogleAuth({
+    credentials,
+    scopes: ['https://www.googleapis.com/auth/drive.readonly'],
+  })
+  const drive = google.drive({ version: 'v3', auth })
+
+  fs.mkdirSync(audioRoot, { recursive: true })
+  const top = await listChildren(drive, folderId)
+
+  for (const item of top) {
+    if (item.mimeType !== 'application/vnd.google-apps.folder') continue
+
+    if (item.name === THOUGHTS_FOLDER) {
+      console.log('Sync thoughts/')
+      const thoughtKids = await listChildren(drive, item.id)
+      for (const sub of thoughtKids) {
+        if (sub.mimeType !== 'application/vnd.google-apps.folder') continue
+        console.log(` thoughts/${sub.name}`)
+        await syncStoryFolder(drive, sub.id, sub.name, `thoughts/${sub.name}`)
+      }
+      continue
+    }
+
+    console.log(`Sync ${item.name}/`)
+    await syncStoryFolder(drive, item.id, item.name, item.name)
+  }
+
+  console.log('Drive sync done.')
+}
+
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

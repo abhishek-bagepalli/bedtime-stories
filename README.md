@@ -18,22 +18,19 @@ A small, mobile-friendly React website for narrated stories and personal voice n
 
 ## Add your recordings
 
-1. Put MP3 files in `public/audio/`.
-2. Open `src/data/library.js`.
-3. Add the file paths to a story's `recordings` array. Example:
+### Recommended: Google Drive sync
 
-   ```js
-   recordings: [
-     { label: 'Part 1 — The beginning', src: '/audio/story-part-1.mp3' },
-     { label: 'Part 2 — The journey', src: '/audio/story-part-2.mp3' },
-   ],
-   ```
+Upload voice notes to a Drive folder; GitHub Actions syncs them and redeploys. See **[docs/GOOGLE_DRIVE_SYNC.md](docs/GOOGLE_DRIVE_SYNC.md)** for setup.
 
-   You can add as many recordings as you like. They play in order automatically. Add recordings to the `thoughts` entries in the same way.
+- Edit story **titles/descriptions** in `src/data/catalog.json`.
+- **Voice note files** come from Drive (or from `public/audio/` locally).
+- Run `npm run generate-library` after manual file changes.
 
-4. Save the file. The local preview updates automatically.
+### Manual (local)
 
-For a new story, copy one of the objects in the `stories` array and give it a unique `id`, title, genre, description, art name (`moon`, `garden`, `stars`, or `forest`), duration label, and recordings.
+1. Put audio in `public/audio/<story-id>/`.
+2. Run `npm run generate-library`.
+3. Commit and deploy.
 
 ## Deploy to GitHub Pages
 

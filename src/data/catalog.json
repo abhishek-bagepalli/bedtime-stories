@@ -1,0 +1,23 @@
+{
+  "stories": [
+    {
+      "id": "ramayana",
+      "title": "The Ramayana",
+      "genre": "Mythology",
+      "description": "The epic narrates the life and journey of Rama, who was the prince of Ayodhya. New episodes will be added everyday."
+    },
+    {
+      "id": "krishna-birth",
+      "title": "Krishna's Birth",
+      "genre": "Mythology",
+      "description": "The story of how Krishna came into the world, told in three voice notes."
+    },
+    {
+      "id": "tigers-tale",
+      "title": "The Long Legged Ones",
+      "genre": "Adventure",
+      "description": "A tiger's story, told in four voice notes that play one after another."
+    }
+  ],
+  "thoughts": []
+}
