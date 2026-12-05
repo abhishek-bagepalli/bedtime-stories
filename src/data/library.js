@@ -3,11 +3,20 @@ const audio = (path) => `${import.meta.env.BASE_URL}audio/${path}`
 
 export const stories = [
   {
+    id: 'ramayana',
+    title: "The Ramayana",
+    genre: 'Mythology',
+    description: 'The epic narrates the life and journey of Rama, who was the prince of Ayodhya. New episodes will be added everyday.',
+    recordings: [
+
+    ],
+  },
+  {
     id: 'krishna-birth',
     title: "Krishna's Birth",
     genre: 'Mythology',
     description: 'The story of how Krishna came into the world, told in three voice notes.',
-    duration: '12 min',
+
     recordings: [
       { label: 'Part 1', src: audio('krishna-birth/krishna-birth-1.mp4') },
       { label: 'Part 2', src: audio('krishna-birth/krishna-birth-2.mp4') },
@@ -16,32 +25,24 @@ export const stories = [
   },
   {
     id: 'tigers-tale',
-    title: "The Tiger's Tale",
+    title: "The Long Legged Ones",
     genre: 'Adventure',
     description: 'A tiger’s story, told in four voice notes that play one after another.',
-    duration: '6 min',
     recordings: [
       { label: 'Part 1', src: audio('tigers-tale/tigers-tale-1.mp4') },
       { label: 'Part 2', src: audio('tigers-tale/tigers-tale-2.mp4') },
       { label: 'Part 3', src: audio('tigers-tale/tigers-tale-3.mp4') },
       { label: 'Part 4', src: audio('tigers-tale/tigers-tale-4.mp4') },
     ],
-  },
+  }
 ]
 
 export const thoughts = [
-  {
-    id: 'small-things',
-    title: 'The little things',
-    date: 'A note for a quiet evening',
-    description: 'A space for the passing thoughts, tiny observations, and things worth telling you.',
-    recordings: [],
-  },
-  {
-    id: 'today',
-    title: 'Something from today',
-    date: 'Whenever you feel like listening',
-    description: 'A little voice note from the author, saved here for later.',
-    recordings: [],
-  },
+  // {
+  //   id: 'small-things',
+  //   title: 'The little things',
+  //   date: 'A note for a quiet evening',
+  //   description: 'A space for the passing thoughts, tiny observations, and things worth telling you.',
+  //   recordings: [],
+  // },
 ]
