@@ -172,7 +172,7 @@ function App() {
     { id: 'heard', label: 'Heard', icon: Check },
   ]
 
-  return <div className="app-shell">
+  return <div className={selected ? 'app-shell has-player' : 'app-shell'}>
     <header className="topbar">
       <button className="brand" onClick={() => setPage('home')} aria-label="little dreams home">
         <span className="brand-mark"><MoonStar size={19}/></span>
@@ -208,24 +208,16 @@ function App() {
         </div>
 
         <section className="section-block">
-          <div className="section-heading"><div><span className="eyebrow">A PLACE TO BEGIN</span><h2>Find your kind of story</h2></div><button className="text-link" onClick={() => setPage('stories')}>All stories <ChevronRight size={16}/></button></div>
-          <div className="genre-grid">
-            {genres.slice(1).map((g, i) => <button className={`genre-tile genre-${i}`} key={g} onClick={() => {setGenre(g); setPage('stories')}}>
-              <span className="genre-symbol">{['✧','❀','☾','♧'][i % 4]}</span><span>{g}</span><ChevronRight size={15}/>
-            </button>)}
-          </div>
-        </section>
-
-        <section className="section-block">
-          <div className="section-heading"><div><span className="eyebrow">PICK UP WHEREVER YOU LIKE</span><h2>A few little adventures</h2></div><button className="text-link" onClick={() => setPage('stories')}>Browse library <ChevronRight size={16}/></button></div>
+          <div className="section-heading"><div><span className="eyebrow">TONIGHT</span><h2>Pick a story</h2></div><button className="text-link" onClick={() => setPage('stories')}>Full library <ChevronRight size={16}/></button></div>
+          <p className="section-lead">Tap a story to listen. Each one may have a few voice notes that play in order.</p>
           <div className="story-grid">
-            {stories.slice(0, 3).map(story => <StoryCard key={story.id} story={story} heard={saved.heard.includes(story.id)} favorite={saved.favorites.includes(story.id)} onOpen={() => openStory(story)} onFavorite={() => toggleFavorite(story.id)}/>)}
+            {stories.map(story => <StoryCard key={story.id} story={story} heard={saved.heard.includes(story.id)} favorite={saved.favorites.includes(story.id)} onOpen={() => openStory(story)} onFavorite={() => toggleFavorite(story.id)}/>)}
           </div>
         </section>
 
         <section className="thought-banner">
           <div className="thought-icon"><AudioLines size={25}/></div>
-          <div><span className="eyebrow">A LITTLE DETOUR</span><h2>Not quite a story. Just me.</h2><p>Random thoughts, tiny updates, and things I wanted to tell you.</p></div>
+          <div><span className="eyebrow">A LITTLE DETOUR</span><h2>Not quite a story. Just me.</h2><p>Random thoughts, and things I wanted to tell you.</p></div>
           <button className="button-outline" onClick={() => setPage('thoughts')}>Listen in <ChevronRight size={16}/></button>
         </section>
       </section>}
@@ -313,7 +305,6 @@ function App() {
       </div>
     </section>}
 
-    <footer><span>little <i>dreams</i></span><span>made with a little love <Heart size={12}/></span></footer>
     <nav className="mobile-nav">{navItems.map(item => <button key={item.id} className={page === item.id ? 'mobile-nav-item active' : 'mobile-nav-item'} onClick={() => setPage(item.id)}><item.icon size={19}/><span>{item.label}</span></button>)}</nav>
     <audio ref={audioRef} onEnded={onEnded} onLoadedMetadata={onLoaded} onTimeUpdate={onTime} />
   </div>
