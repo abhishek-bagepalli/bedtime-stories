@@ -100,7 +100,18 @@ async function main() {
   const credsJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
 
   if (!folderId || !credsJson) {
-    console.log('GOOGLE_DRIVE_FOLDER_ID or GOOGLE_SERVICE_ACCOUNT_JSON not set — skipping Drive sync.')
+    const missing = [
+      !folderId && 'GOOGLE_DRIVE_FOLDER_ID',
+      !credsJson && 'GOOGLE_SERVICE_ACCOUNT_JSON',
+    ].filter(Boolean)
+    console.error(`Missing: ${missing.join(', ')}`)
+    if (process.env.GITHUB_ACTIONS === 'true') {
+      console.error(
+        'Add repository secrets (Settings → Secrets and variables → Actions → Repository secrets) with exact names GOOGLE_DRIVE_FOLDER_ID and GOOGLE_SERVICE_ACCOUNT_JSON.',
+      )
+      process.exit(1)
+    }
+    console.log('Not set — skipping Drive sync (local dev).')
     process.exit(0)
   }
 
@@ -113,7 +124,27 @@ async function main() {
 
   fs.mkdirSync(audioRoot, { recursive: true })
   const top = await listChildren(drive, folderId)
+  const topFolders = top.filter((f) => f.mimeType === 'application/vnd.google-apps.folder')
+  const topFiles = top.filter((f) => f.mimeType !== 'application/vnd.google-apps.folder')
+  console.log(`Inbox: ${topFolders.length} folder(s), ${topFiles.length} file(s) at top level.`)
 
+  if (topFolders.length === 0 && topFiles.some((f) => isAudioFile(f.name, f.mimeType))) {
+    const msg =
+      'This Drive folder contains audio files but no story subfolders. Use the INBOX folder ID (e.g. little-dreams) that contains ramayana/, krishna-birth/, etc. — not a single story folder.'
+    console.error(msg)
+    if (process.env.GITHUB_ACTIONS === 'true') process.exit(1)
+    return
+  }
+
+  if (topFolders.length === 0) {
+    const msg =
+      'No subfolders found in the Drive inbox. Check GOOGLE_DRIVE_FOLDER_ID and that the inbox is shared with the service account email.'
+    console.error(msg)
+    if (process.env.GITHUB_ACTIONS === 'true') process.exit(1)
+    return
+  }
+
+  let syncedStoryFolders = 0
   for (const item of top) {
     if (item.mimeType !== 'application/vnd.google-apps.folder') continue
 
@@ -130,9 +161,10 @@ async function main() {
 
     console.log(`Sync ${item.name}/`)
     await syncStoryFolder(drive, item.id, item.name, item.name)
+    syncedStoryFolders++
   }
 
-  console.log('Drive sync done.')
+  console.log(`Drive sync done. (${syncedStoryFolders} story folder(s) processed)`)
 }
 
 main().catch((err) => {

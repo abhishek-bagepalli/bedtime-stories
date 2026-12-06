@@ -42,8 +42,9 @@ Copy the service account **email** (looks like `something@project-id.iam.gservic
 
 1. In Google Drive, open your inbox folder.
 2. **Share** → add the service account email → **Viewer** (or Editor).
-3. Copy the **folder ID** from the URL:  
-   `https://drive.google.com/drive/folders/FOLDER_ID_HERE`
+3. Copy the **folder ID** from the URL while you are inside the **inbox** folder (e.g. `little-dreams`), not inside `ramayana/` or another story:  
+   `https://drive.google.com/drive/folders/FOLDER_ID_HERE`  
+   That inbox should contain **subfolders** `ramayana`, `krishna-birth`, … — not the `.m4a` files themselves.
 
 ### 3. GitHub repository secrets
 
@@ -53,6 +54,10 @@ Repo → **Settings → Secrets and variables → Actions → New repository sec
 |--------|--------|
 | `GOOGLE_DRIVE_FOLDER_ID` | The folder ID from step 2 |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Paste the **entire** JSON key file contents |
+
+Names must match **exactly** (copy-paste from the table). Use **Repository secrets**, not only Environment secrets—the sync workflow reads repo secrets.
+
+If the Action log says `Missing: GOOGLE_DRIVE_FOLDER_ID` (or the JSON secret), the job could not see that secret: add it under **Settings → Secrets and variables → Actions → Repository secrets**, then **Run workflow** again.
 
 ### 4. GitHub Pages + Actions
 
@@ -73,7 +78,7 @@ Then push again.
 
 1. Drop a new voice note in the right story folder on Drive (e.g. `ramayana/part-03.mp4`).
 2. Either wait for the scheduled sync (every 6 hours UTC), or run **Actions → Sync from Google Drive → Run workflow**.
-3. That job commits new audio + regenerated `library.js`; **Deploy to GitHub Pages** runs on the push and updates the live site.
+3. That job commits new audio + regenerated `library.js`; **Deploy to GitHub Pages** runs automatically after sync (sync uses a bot token, so deploy is triggered via `workflow_run`, not a normal push).
 
 ## When you add a **new** story series
 
