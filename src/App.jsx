@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AudioLines, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Heart,
   Home, Library, ListMusic, Moon, MoonStar, Pause, Play,
@@ -71,6 +71,7 @@ function App() {
     stopPlayback()
     setActiveThought(thought); setActiveStory(null); setRecordingIndex(0)
     setCurrentTime(0); setDuration(0); setPage('thoughts')
+    if (thought.recordings?.length) setIsPlaying(true)
   }
   const closePlayer = () => { stopPlayback(); setActiveStory(null); setActiveThought(null); setCurrentTime(0) }
 
@@ -91,13 +92,36 @@ function App() {
     } else stopPlayback()
   }
 
+  const syncDurationFromAudio = useCallback(() => {
+    const d = audioRef.current?.duration
+    if (Number.isFinite(d) && d > 0) setDuration(d)
+  }, [])
+
+  const onTime = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    setCurrentTime(audio.currentTime || 0)
+    const d = audio.duration
+    if (Number.isFinite(d) && d > 0) setDuration(d)
+  }, [])
+
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !activeRecording?.src) return
+    setCurrentTime(0)
+    setDuration(0)
     audio.src = activeRecording.src
     audio.load()
+    const onMeta = () => syncDurationFromAudio()
+    audio.addEventListener('loadedmetadata', onMeta)
+    audio.addEventListener('durationchange', onMeta)
     if (isPlaying) audio.play().catch(() => setIsPlaying(false))
-  }, [activeRecording?.src, recordingIndex])
+    return () => {
+      audio.removeEventListener('loadedmetadata', onMeta)
+      audio.removeEventListener('durationchange', onMeta)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- play/pause handled in the next effect
+  }, [activeRecording?.src, recordingIndex, syncDurationFromAudio])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -165,8 +189,6 @@ function App() {
     setIsPlaying(true)
   }
   const onEnded = () => playNextRecording()
-  const onLoaded = () => setDuration(audioRef.current?.duration || 0)
-  const onTime = () => setCurrentTime(audioRef.current?.currentTime || 0)
   const seek = (e) => {
     const value = Number(e.target.value)
     if (audioRef.current) audioRef.current.currentTime = value
@@ -241,7 +263,9 @@ function App() {
             <button className="round-button" onClick={() => openThought(thought)} aria-label={`Open ${thought.title}`}><Play size={17}/></button>
           </article>)}
         </div>
-        <p className="editor-note">I'll add some soon, okay?</p>
+        {!thoughts.some((t) => t.recordings?.length) && (
+          <p className="editor-note">I'll add some soon, okay?</p>
+        )}
       </section>}
 
     </main>
@@ -326,7 +350,15 @@ function App() {
     </section>}
 
     <nav className="mobile-nav">{navItems.map(item => <button key={item.id} className={page === item.id ? 'mobile-nav-item active' : 'mobile-nav-item'} onClick={() => setPage(item.id)}><item.icon size={19}/><span>{item.label}</span></button>)}</nav>
-    <audio ref={audioRef} onEnded={onEnded} onLoadedMetadata={onLoaded} onTimeUpdate={onTime} />
+    <audio
+      ref={audioRef}
+      preload="metadata"
+      onEnded={onEnded}
+      onLoadedMetadata={syncDurationFromAudio}
+      onDurationChange={syncDurationFromAudio}
+      onLoadedData={syncDurationFromAudio}
+      onTimeUpdate={onTime}
+    />
   </div>
 }
 
