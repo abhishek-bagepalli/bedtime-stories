@@ -17,11 +17,20 @@ const AUDIO_EXT = new Set(['.mp3', '.mp4', '.m4a', '.wav', '.ogg', '.webm', '.aa
 const naturalSort = (a, b) =>
   a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 
+function isCatalogAudioFile(name) {
+  const lower = name.toLowerCase()
+  if (lower === 'readme.txt' || lower.endsWith('.txt')) return false
+  const ext = path.extname(name).toLowerCase()
+  if (AUDIO_EXT.has(ext)) return true
+  // Drive / WhatsApp sometimes sync without an extension (still playable).
+  return ext === ''
+}
+
 function listAudioFiles(dir) {
   if (!fs.existsSync(dir)) return []
   return fs
     .readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isFile() && AUDIO_EXT.has(path.extname(e.name).toLowerCase()))
+    .filter((e) => e.isFile() && isCatalogAudioFile(e.name))
     .map((e) => e.name)
     .sort(naturalSort)
 }

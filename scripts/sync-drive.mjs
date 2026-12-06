@@ -34,8 +34,21 @@ const THOUGHTS_FOLDER = 'thoughts'
 function isAudioFile(name, mimeType) {
   const ext = path.extname(name).toLowerCase()
   if (AUDIO_EXT.has(ext)) return true
+  if (!ext && mimeType && (mimeType.startsWith('audio/') || mimeType === 'video/mp4')) return true
   if (mimeType && [...AUDIO_MIME].some((m) => mimeType.startsWith(m.split('/')[0]))) return true
   return false
+}
+
+/** Drive uploads often have no file extension; browsers need one for reliable playback. */
+function localAudioName(name, mimeType) {
+  if (path.extname(name)) return name
+  const mime = (mimeType || '').toLowerCase()
+  if (mime.includes('mpeg')) return `${name}.mp3`
+  if (mime.includes('wav')) return `${name}.wav`
+  if (mime.includes('ogg')) return `${name}.ogg`
+  if (mime.includes('webm')) return `${name}.webm`
+  if (mime.includes('aac')) return `${name}.aac`
+  return `${name}.m4a`
 }
 
 async function listChildren(drive, folderId) {
@@ -82,14 +95,15 @@ async function syncStoryFolder(drive, folderId, folderName, localRelDir) {
   const kept = new Set()
 
   for (const file of audio) {
-    const dest = path.join(localDir, file.name)
-    kept.add(file.name)
+    const localName = localAudioName(file.name, file.mimeType)
+    const dest = path.join(localDir, localName)
+    kept.add(localName)
     const exists = fs.existsSync(dest)
     if (!exists) {
-      console.log(`  download ${localRelDir}/${file.name}`)
+      console.log(`  download ${localRelDir}/${localName}`)
       await downloadFile(drive, file.id, dest)
     } else {
-      console.log(`  skip (already here) ${localRelDir}/${file.name}`)
+      console.log(`  skip (already here) ${localRelDir}/${localName}`)
     }
   }
   pruneDir(localDir, kept)

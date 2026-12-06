@@ -24,7 +24,7 @@ your-bedtime-inbox/
 
 - **Story folder names** must match `id` in `src/data/catalog.json` (e.g. `ramayana`, `krishna-birth`).
 - **File order** in the app is alphabetical/natural sort (`part-1`, `part-2`, `part-10`, …).
-- Supported extensions: `.mp3`, `.mp4`, `.m4a`, `.wav`, `.ogg`, `.webm`, `.aac`.
+- Supported extensions: `.mp3`, `.mp4`, `.m4a`, `.wav`, `.ogg`, `.webm`, `.aac`. If a file has **no extension** on Drive, sync adds `.m4a` (or similar) when downloading.
 
 ## One-time setup
 
