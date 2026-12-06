@@ -13,6 +13,8 @@ export const stories = [
       { label: 'Part 2', src: audio('ramayana/part 2.m4a') },
       { label: 'Part 3', src: audio('ramayana/part 3.m4a') },
       { label: 'Part 4', src: audio('ramayana/part 4.m4a') },
+      { label: 'Part 5', src: audio('ramayana/part 5.m4a') },
+      { label: 'Part 6', src: audio('ramayana/part 6.m4a') },
     ],
   },
   {
