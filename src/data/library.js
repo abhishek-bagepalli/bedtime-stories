@@ -44,10 +44,10 @@ export const stories = [
 
 export const thoughts = [
   {
-    id: 'saturday-afternoon',
-    title: 'Saturday afternoon',
+    id: 'dec-2026',
+    title: 'Dec 2026',
     date: 'Dec 5',
-    description: 'Thinking about how I like you even more than I thought I could.',
+    description: 'Thoughts from December 2026.',
     recordings: [
 
     ],
