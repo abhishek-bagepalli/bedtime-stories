@@ -30,11 +30,19 @@ function escapeJs(str) {
   return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
 }
 
+function labelFromFilename(file, index) {
+  const base = path.basename(file, path.extname(file)).trim()
+  if (/^intro$/i.test(base)) return 'Intro'
+  const partMatch = base.match(/^part\s*(\d+)$/i)
+  if (partMatch) return `Part ${partMatch[1]}`
+  return `Part ${index + 1}`
+}
+
 function buildRecordings(storyId) {
   const dir = path.join(audioRoot, storyId)
   const files = listAudioFiles(dir)
   return files.map((file, i) => ({
-    label: `Part ${i + 1}`,
+    label: labelFromFilename(file, i),
     path: `${storyId}/${file}`,
   }))
 }
