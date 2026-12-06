@@ -42,4 +42,14 @@ export const stories = [
   }
 ]
 
-export const thoughts = []
+export const thoughts = [
+  {
+    id: 'saturday-afternoon',
+    title: 'Saturday afternoon',
+    date: 'Dec 5',
+    description: 'Thinking about how I like you even more than I thought I could.',
+    recordings: [
+
+    ],
+  }
+]
