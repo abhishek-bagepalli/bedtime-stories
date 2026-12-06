@@ -49,7 +49,7 @@ export const thoughts = [
     date: 'Dec 5',
     description: 'Thoughts from December 2026.',
     recordings: [
-      { label: 'Part 1', src: audio('thoughts/dec-2026/dec_5.m4a') },
+      { label: 'Part 1', src: audio('thoughts/dec-2026/dec_5.ogg') },
     ],
   }
 ]
